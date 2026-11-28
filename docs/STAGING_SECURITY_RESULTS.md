@@ -30,7 +30,7 @@ No secrets or test credentials are recorded here.
 - **Result:** SECURITY FIXES IMPLEMENTED — TESTING REQUIRED
 - **Evidence:** Drip City now requests `private: true` and the repository migration allowlists protected room topics. Read-only staging checks found no migration record and no `realtime.messages` policies.
 - **Impact:** Direct SDK users may attempt to subscribe or broadcast on known room topic names if channel access is not otherwise restricted.
-- **Fix applied:** Added private-channel client configuration and `202611250001_drip_city_realtime_authorization.sql`.
+- **Fix applied:** Added private-channel client configuration and corrected `202611250001_drip_city_realtime_authorization.sql` to restrict Broadcast events to `position` and `chat`, require a matching public ID, and revoke privileges from `public`, `anon`, and `authenticated` before granting only `SELECT` and `INSERT`.
 - **Required owner action:** Apply the migration in the Supabase SQL editor under an owner role, then disable public Realtime access in project settings.
 
 ## Supabase security advisor

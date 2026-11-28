@@ -548,6 +548,7 @@ export default function DripCity(props: Props) {
   const sendChat = async (event: FormEvent) => {
     event.preventDefault();
     if (!props.signedIn) { props.openAccount(); return; }
+    if (!props.myPublicId) { props.openAccount(); return; }
     const cleanBody = chatText.trim();
     if (!cleanBody) return;
     setChatBusy(true);
@@ -567,6 +568,7 @@ export default function DripCity(props: Props) {
         type: "broadcast",
         event: "chat",
         payload: {
+          publicId: props.myPublicId,
           id,
           room: roomId,
           senderPublicId: props.myPublicId,

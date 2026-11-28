@@ -15,7 +15,7 @@ No real test accounts or browser sessions were available during this validation 
 | Key matches dashboard | Exact dashboard key is bundled locally | Initial key mismatch was found and corrected | PASS after fix | Dashboard and local publishable key now match |
 | Staging database reachability | Public tables and migrations are available | Project returned `ACTIVE_HEALTHY`; public tables and migration history were readable | PASS | Supabase project and SQL checks |
 | Realtime publication | `city_chat_messages` is in `supabase_realtime` | Table is published | PASS | Read-only publication check |
-| Private Realtime migration | Migration file restricts authenticated room topics and payload public IDs | Migration exists, but no migration record or `realtime.messages` policies were found in staging | FAIL / NOT APPLIED | Read-only migration and `pg_policies` checks |
+| Private Realtime migration | Migration restricts authenticated room topics, supported Broadcast events, Presence/position/chat payload IDs, and table privileges | Migration is corrected locally, but no migration record or `realtime.messages` policies were found in staging | FAIL / NOT APPLIED | Read-only migration and `pg_policies` checks |
 | Browser entry point | App loads from the local Vite server | Verified home page in the integrated browser; header correctly shows signed-out demo state | PASS | HTTP 200 and browser snapshot |
 | Unit tests | Tests pass | 5 tests passed | PASS | `npm test` |
 | Type check | No TypeScript errors | Passed | PASS | `npm run typecheck` |

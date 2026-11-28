@@ -19,7 +19,13 @@ using (
     'drip-city:naija-market',
     'drip-city:rooftop-lounge'
   )
-  and realtime.messages.extension in ('broadcast', 'presence')
+  and (
+    realtime.messages.extension = 'presence'
+    or (
+      realtime.messages.extension = 'broadcast'
+      and realtime.messages.event in ('position', 'chat')
+    )
+  )
   and exists (
     select 1
     from public.player_profiles profile
@@ -40,14 +46,20 @@ with check (
     'drip-city:naija-market',
     'drip-city:rooftop-lounge'
   )
-  and realtime.messages.extension in ('broadcast', 'presence')
   and exists (
     select 1
     from public.player_profiles profile
     where profile.user_id = (select auth.uid())
       and profile.public_id::text = realtime.messages.payload->>'publicId'
   )
+  and (
+    realtime.messages.extension = 'presence'
+    or (
+      realtime.messages.extension = 'broadcast'
+      and realtime.messages.event in ('position', 'chat')
+    )
+  )
 );
 
-revoke all on realtime.messages from anon;
+revoke all on realtime.messages from public, anon, authenticated;
 grant select, insert on realtime.messages to authenticated;

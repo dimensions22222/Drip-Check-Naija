@@ -14,6 +14,7 @@ This assessment is evidence-based. The repository is locally buildable, but live
 - Browser SPA rewrites are prepared for Netlify and Vercel.
 - Supabase migrations cover profiles, avatars, catalogue, inventory, social features, progression, hardening, and realtime chat/moderation.
 - Drip City uses location rooms, Presence, throttled movement broadcasts, remote-avatar interpolation, chat RPC persistence, and reconnect status.
+- Realtime room helpers reject invalid topics and Broadcast payloads must match the authenticated public ID.
 - Purchases and wallet/battle authority remain disabled.
 - A GitHub issue link is available for beta technical reports.
 
