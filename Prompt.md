@@ -1,19 +1,15 @@
-Review `supabase/migrations/202611250001_drip_city_realtime_authorization.sql` before I apply it manually through the Supabase SQL Editor.
+Open and read the complete file:
 
-Tasks:
-1. Read the entire migration and explain every change in plain English.
-2. Identify all changes involving `realtime.messages`, policies, grants, revokes, room authorization, and public Realtime access.
-3. Check for destructive operations, unintended access expansion, unsafe policy conditions, and conflicts with existing policies.
-4. Verify that the migration matches the private Realtime configuration and validation logic in `DripCity.tsx` and `realtimeSecurity.ts`.
-5. Check whether applying it twice would be safe.
-6. Identify any assumptions about Supabase ownership or permissions that could cause execution to fail.
-7. Do not modify production or staging databases. Do not attempt to bypass ownership restrictions or grant broad privileges.
-8. If changes are needed, propose the smallest secure correction and explain it before editing.
+`supabase/migrations/202611250001_drip_city_realtime_authorization.sql`
 
-Return:
-- A plain-English explanation.
-- Security risks or issues found.
-- Whether the migration is safe to apply.
-- The exact file path and any required corrections.
+Print the ENTIRE SQL file in your response, from the first line to the last line, inside one SQL code block.
 
-Do not claim the migration has been applied.
+Requirements:
+- Do not summarize or shorten it.
+- Do not omit policies, grants, revokes, comments, or statements.
+- Do not modify the file.
+- Do not execute anything against Supabase.
+- Confirm the exact file path and total number of lines.
+- If the file does not exist, search the repository for the exact migration filename and report the result.
+
+I need the complete SQL so it can be reviewed before manual execution in Supabase.
