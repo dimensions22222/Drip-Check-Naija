@@ -87,4 +87,3 @@ FINAL REPORT:
 7. Anything still requiring owner-level Supabase SQL Editor access.
 8. Remaining manual staging tests.
 9. Updated beta readiness status.
-
