@@ -1,7 +1,8 @@
 -- Authorize private Drip City Presence and Broadcast channels.
+-- `realtime.messages` is managed by Supabase: RLS is already enabled, and
+-- changing table settings or table privileges requires ownership that a project
+-- migration does not have. Manage access exclusively through its RLS policies.
 -- All protected room topics require an authenticated player profile.
-
-alter table realtime.messages enable row level security;
 
 drop policy if exists "drip city authenticated receive realtime" on realtime.messages;
 drop policy if exists "drip city authenticated send realtime" on realtime.messages;
@@ -60,6 +61,3 @@ with check (
     )
   )
 );
-
-revoke all on realtime.messages from public, anon, authenticated;
-grant select, insert on realtime.messages to authenticated;

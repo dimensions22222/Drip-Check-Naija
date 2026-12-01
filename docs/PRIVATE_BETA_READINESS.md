@@ -1,6 +1,15 @@
 # Private Beta Readiness
 
+> **Current preflight blocker (2026-12-01):** Dashboard evidence labels
+> `projectx` / `main` as **PRODUCTION**, while older documentation describes the
+> locally configured project reference `fmfhadxoqhixcaqpkgos` as staging. That
+> conflict blocks release and migration activity. No database action may occur
+> until an authorized administrator confirms an approved non-production target.
+> See [Realtime Migration Preflight](./REALTIME_MIGRATION_PREFLIGHT.md).
+
 Status: **SECURITY FIXES IMPLEMENTED — TESTING REQUIRED**
+
+**CURRENT STATUS: BLOCKED — ENVIRONMENT IDENTITY NOT CONFIRMED.**
 
 This assessment is evidence-based. The repository is locally buildable, but live Supabase connectivity, migration application, Auth configuration, RLS, realtime authorization, and two-account multiplayer testing remain unverified.
 
@@ -26,7 +35,7 @@ This assessment is evidence-based. The repository is locally buildable, but live
 - `git diff --check`: passed.
 - Supabase CLI: unavailable in this environment.
 
-## Staging activation completed
+## Historical staging claims — superseded pending identity confirmation
 
 - Restored and activated the `projectx` staging project (`fmfhadxoqhixcaqpkgos`).
 - Applied the initial, foundation, catalogue, social, progression, hardening, realtime, and staging security migrations.
@@ -151,4 +160,7 @@ No public deployment or credential operation has been performed.
 
 **SECURITY FIXES IMPLEMENTED — TESTING REQUIRED**.
 
-The staging database is restored and healthy, migrations are applied, the catalogue is seeded, and public publishable browser configuration is installed locally. Private-beta release still requires two-account RLS/realtime testing, Auth redirect verification, and deployed staging validation.
+Private beta must not proceed. First positively identify a dedicated
+non-production Supabase project, then apply the reviewed policy-only migration,
+verify private-channel authorization with two separate accounts, and complete
+the existing RLS, Auth redirect, reconnect, and deployed-staging tests.

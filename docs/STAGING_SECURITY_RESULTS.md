@@ -1,6 +1,16 @@
 # Staging Security Results
 
+> **Current preflight blocker (2026-12-01):** This document previously treated
+> `projectx` as staging. The supplied dashboard evidence instead marks
+> `projectx` / `main` as **PRODUCTION**. The local project reference
+> `fmfhadxoqhixcaqpkgos` does not itself prove an environment is
+> non-production. No SQL may be run until an authorized administrator resolves
+> the discrepancy. See
+> [Realtime Migration Preflight](./REALTIME_MIGRATION_PREFLIGHT.md).
+
 ## Overall status
+
+**CURRENT STATUS: BLOCKED — ENVIRONMENT IDENTITY NOT CONFIRMED.**
 
 **SECURITY FIXES IMPLEMENTED — TESTING REQUIRED**
 
@@ -12,9 +22,9 @@ No secrets or test credentials are recorded here.
 
 | Area | Result | Status |
 |---|---|---|
-| Project | `projectx` / `fmfhadxoqhixcaqpkgos` | PASS |
+| Project identity | Local configuration: `fmfhadxoqhixcaqpkgos`; documentation: `projectx` described as staging; supplied dashboard: `projectx` / `main` marked PRODUCTION | BLOCKED |
 | Project status | `ACTIVE_HEALTHY` | PASS |
-| Project URL | Exact staging URL in `.env.local` | PASS |
+| Project URL | Local configuration resolves to `fmfhadxoqhixcaqpkgos`; environment classification is unresolved | BLOCKED |
 | Browser key | Publishable key format; no secret key | PASS |
 | Key exact match | Dashboard publishable key differed in case from `.env.local`; corrected | PASS after fix |
 | Realtime publication | `public.city_chat_messages` is in `supabase_realtime` | PASS |
@@ -24,14 +34,14 @@ No secrets or test credentials are recorded here.
 
 ## Security findings
 
-### Realtime channels require owner-level policy migration
+### Realtime channels require a corrected policy-only migration
 
 - **Severity:** Release blocker
 - **Result:** SECURITY FIXES IMPLEMENTED — TESTING REQUIRED
-- **Evidence:** Drip City now requests `private: true` and the repository migration allowlists protected room topics. Read-only staging checks found no migration record and no `realtime.messages` policies.
+- **Evidence:** Drip City requests `private: true` and the repository policy allowlists protected room topics. The prior migration also attempted to alter the managed `realtime.messages` table; current Supabase guidance says that operation fails for a non-owner and aborts policy creation.
 - **Impact:** Direct SDK users may attempt to subscribe or broadcast on known room topic names if channel access is not otherwise restricted.
-- **Fix applied:** Added private-channel client configuration and corrected `202611250001_drip_city_realtime_authorization.sql` to restrict Broadcast events to `position` and `chat`, require a matching public ID, and revoke privileges from `public`, `anon`, and `authenticated` before granting only `SELECT` and `INSERT`.
-- **Required owner action:** Apply the migration in the Supabase SQL editor under an owner role, then disable public Realtime access in project settings.
+- **Fix applied:** The corrected `202611250001_drip_city_realtime_authorization.sql` uses supported RLS policies only. It restricts Broadcast events to `position` and `chat`, requires a matching public ID, and has no unsupported table ownership/privilege operations.
+- **Required action:** After target confirmation, use the approved project `postgres` migration workflow, inspect for unrelated existing Realtime policies, then disable public Realtime access in project settings.
 
 ## Supabase security advisor
 

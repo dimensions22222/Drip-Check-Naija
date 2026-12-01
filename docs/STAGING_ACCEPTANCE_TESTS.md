@@ -1,6 +1,16 @@
 # Staging Acceptance Tests
 
+> **Current preflight blocker (2026-12-01):** Local configuration resolves to
+> `fmfhadxoqhixcaqpkgos`, while the supplied dashboard evidence labels
+> `projectx` / `main` as **PRODUCTION**. Earlier documentation's staging label
+> is not sufficient to establish a safe non-production target. Do not run SQL
+> or start staging acceptance until an authorized administrator confirms the
+> project reference, branch, and environment classification. See
+> [Realtime Migration Preflight](./REALTIME_MIGRATION_PREFLIGHT.md).
+
 ## Status
+
+**CURRENT STATUS: BLOCKED — ENVIRONMENT IDENTITY NOT CONFIRMED.**
 
 **SECURITY FIXES IMPLEMENTED — TESTING REQUIRED**
 
@@ -10,14 +20,14 @@ No real test accounts or browser sessions were available during this validation 
 
 | Test | Expected result | Actual result | Status | Evidence |
 |---|---|---|---|---|
-| Staging URL | `.env.local` points to the `projectx` staging project | URL matched `https://fmfhadxoqhixcaqpkgos.supabase.co` | PASS | Verified against the Supabase project URL |
+| Environment identity | Local `.env.local` target is a confirmed non-production project | Local URL resolves to `fmfhadxoqhixcaqpkgos`; dashboard evidence labels `projectx` / `main` PRODUCTION | BLOCKED | Administrator must confirm the project reference, branch, and environment classification |
 | Browser key type | Publishable/anon key only | Publishable key is configured | PASS | `.env.local` uses `VITE_SUPABASE_ANON_KEY` and no secret key |
 | Key matches dashboard | Exact dashboard key is bundled locally | Initial key mismatch was found and corrected | PASS after fix | Dashboard and local publishable key now match |
 | Staging database reachability | Public tables and migrations are available | Project returned `ACTIVE_HEALTHY`; public tables and migration history were readable | PASS | Supabase project and SQL checks |
 | Realtime publication | `city_chat_messages` is in `supabase_realtime` | Table is published | PASS | Read-only publication check |
-| Private Realtime migration | Migration restricts authenticated room topics, supported Broadcast events, Presence/position/chat payload IDs, and table privileges | Migration is corrected locally, but no migration record or `realtime.messages` policies were found in staging | FAIL / NOT APPLIED | Read-only migration and `pg_policies` checks |
+| Private Realtime migration | Policy-only migration restricts authenticated room topics, supported Broadcast events, and Presence/position/chat payload IDs | Corrected locally; it must not be applied until the target is confirmed non-production | BLOCKED | See `REALTIME_MIGRATION_PREFLIGHT.md` |
 | Browser entry point | App loads from the local Vite server | Verified home page in the integrated browser; header correctly shows signed-out demo state | PASS | HTTP 200 and browser snapshot |
-| Unit tests | Tests pass | 5 tests passed | PASS | `npm test` |
+| Unit tests | Tests pass | 8 tests passed | PASS | `npm test` |
 | Type check | No TypeScript errors | Passed | PASS | `npm run typecheck` |
 | Production build | Build completes | Completed; bundle-size warnings remain | PASS | `npm run build` |
 | Diff whitespace | No whitespace errors | Passed | PASS | `git diff --check` |
@@ -45,17 +55,17 @@ The live project was read-only checked on 2026-11-27:
 - No policies exist for `realtime.messages`.
 - No real authenticated browser session was available, so no account, presence, movement, chat, RLS, or moderation result is claimed.
 
-## Owner recovery procedure for the private Realtime migration
+## Realtime policy procedure after non-production confirmation
 
-Do not rerun database commands through a role that is not the owner of `realtime.messages`.
+Do not run this procedure until the environment blocker above is resolved.
 
-1. Open Supabase Dashboard -> SQL Editor for `projectx`.
-2. Run the complete contents of `202611250001_drip_city_realtime_authorization.sql`.
-3. Confirm the migration in migration history by applying it with the dashboard migration workflow or repository migration tooling using an owner role.
+1. Open the confirmed non-production project with the project `postgres` role.
+2. Apply the corrected contents of `202611250001_drip_city_realtime_authorization.sql`; it must not contain `ALTER TABLE`, `GRANT`, or `REVOKE` on `realtime.messages`.
+3. Confirm the migration through the approved migration workflow.
 4. Run:
    `select count(*) from pg_policies where schemaname='realtime' and tablename='messages';`
 5. Confirm both `drip city authenticated receive realtime` and `drip city authenticated send realtime` exist.
-6. Disable public Realtime access in project Realtime settings if the dashboard exposes that switch.
+6. Disable **Allow public access to channels** in Realtime Settings.
 
 ## Authentication test cases
 
