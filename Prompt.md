@@ -1,67 +1,61 @@
-You are acting as the senior backend engineer and Supabase security reviewer for DRIP CHECK NAIJA.
+Act as the release engineer responsible for safely preparing DRIP CHECK NAIJA for private beta.
 
-The latest security implementation report says:
+CURRENT STATUS:
+- Realtime security corrections implemented.
+- Eight automated tests passing.
+- Typecheck, build, and git diff --check passing.
+- Corrected migration is policies-only.
+- Migration has NOT been applied.
+- Configured project reference: `fmfhadxoqhixcaqpkgos`.
+- Supabase dashboard screenshot shows project `projectx`, branch `main`, marked PRODUCTION.
+- The environment must be positively identified before any database operation.
 
-- Chat Broadcast now includes publicId and preserves senderPublicId.
-- Broadcast authorization allows only position and chat.
-- Presence remains compatible with channel.track().
-- The migration revokes privileges from PUBLIC, anon, and authenticated before granting only SELECT and INSERT.
-- Six approved Drip City rooms remain protected.
-- Eight tests pass.
-- Typecheck, build, and git diff --check pass.
-- No SQL has been executed and no migration has been applied.
+TASK: NON-PRODUCTION ENVIRONMENT VERIFICATION.
 
-NEXT MILESTONE: FINAL REALTIME MIGRATION PREFLIGHT.
+1. Inspect repository configuration and documentation to identify:
+   - Configured Supabase project reference.
+   - Which environment the project is intended to represent.
+   - Whether separate staging and production references exist.
+   - Whether deployment documentation identifies the correct staging target.
 
-1. Inspect the actual latest migration:
-   `supabase/migrations/202611250001_drip_city_realtime_authorization.sql`
+2. Never display API keys, passwords, access tokens, service-role keys, or other secrets.
 
-2. Inspect the final changes in:
-   - DripCity.tsx
-   - realtimeSecurity.ts
-   - realtimeSecurity.test.ts
-   - STAGING_ACCEPTANCE_TESTS.md
-   - STAGING_SECURITY_RESULTS.md
-   - PRIVATE_BETA_READINESS.md
+3. Do not assume that a project is staging because its documentation calls it staging.
 
-3. Verify that the SQL matches the latest frontend payload structures and event restrictions.
+4. Do not connect to, modify, or execute SQL against any Supabase project.
 
-4. Review all existing policies and privileges that can be determined from repository files. Clearly identify anything that requires checking against the live database.
+5. Do not change environment variables or replace project references.
 
-5. IMPORTANT ENVIRONMENT CHECK:
-   - The Supabase dashboard screenshot shows project `projectx`, branch `main`, with a `PRODUCTION` badge.
-   - Earlier reports described projectx as staging.
-   - Investigate this discrepancy.
-   - Compare the project reference in local environment configuration and documentation.
-   - Never print or expose API keys, passwords, tokens, or service-role secrets.
-   - Do not assume that a project labelled staging is actually staging.
-   - Do not execute SQL against any environment.
+6. Prepare a manual verification checklist for the project administrator:
+   - Confirm the exact Supabase project reference.
+   - Confirm the project name and organization.
+   - Confirm whether the selected branch is production or non-production.
+   - Confirm that the project is explicitly approved for staging/private-beta testing.
+   - Confirm that the application URL and publishable key belong to that same project without displaying their values.
+   - Confirm that production and staging are not being confused.
 
-6. Prepare a final, complete SQL script for manual review and execution ONLY after the correct non-production environment has been positively identified.
+7. Inspect the corrected migration and preflight report:
+   - `supabase/migrations/202611250001_drip_city_realtime_authorization.sql`
+   - `docs/REALTIME_MIGRATION_PREFLIGHT.md`
 
-7. Identify whether the migration requires owner-level execution and explain any remaining permission or ownership assumptions.
+8. Confirm that the corrected migration contains only the intended policy changes and identify any remaining live-database checks.
 
-8. Do not:
-   - Execute SQL.
-   - Apply migrations.
-   - Change production or staging databases.
-   - Disable security checks.
-   - Grant broad privileges.
-   - Claim live multiplayer authorization is verified.
+9. Prepare the exact next steps after an administrator confirms the non-production target:
+   - Inspect existing `realtime.messages` policies.
+   - Review any conflicting permissive policies.
+   - Disable public Realtime access as required.
+   - Apply the reviewed migration through the appropriate owner-level workflow.
+   - Verify migration history and policy installation.
+   - Run two-account multiplayer acceptance tests.
 
-9. Run:
-   - npm test
-   - npm run typecheck
-   - npm run build
-   - git diff --check
+10. Keep the application runnable. Do not make unrelated changes.
 
 FINAL REPORT:
-A. Final migration security review.
-B. Environment identity and production/staging discrepancy.
-C. Whether it is safe to proceed in a confirmed staging environment.
-D. Complete corrected SQL script.
-E. Remaining manual Supabase steps.
-F. Remaining two-account multiplayer tests.
-G. Updated private beta readiness.
+A. What the repository configuration indicates.
+B. Whether a staging project is positively identified.
+C. What the administrator must confirm.
+D. Whether the corrected SQL is ready for staging review.
+E. Exact steps to resume after confirmation.
+F. Explicit confirmation that no database was modified.
 
-If the environment cannot be positively identified as staging, STOP and explain what must be verified before execution.
+If the staging environment cannot be positively identified, STOP. Do not attempt to guess or select another project.
