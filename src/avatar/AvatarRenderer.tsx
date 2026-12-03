@@ -5,6 +5,15 @@ type Props = { character: Character; look: Look; compact?: boolean; catalogItems
 const line = "#30243A";
 
 export default function AvatarRenderer({ character, look, compact = false, catalogItems }: Props) {
+  // The studio direction is photorealistic. The supplied visual reference is the
+  // canonical avatar treatment, so every surface uses the same full-body image
+  // rather than falling back to the former illustrated SVG avatar.
+  return <div
+    className={`avatar avatar--photo ${compact ? "avatar--compact" : ""}`}
+    role="img"
+    aria-label={`Photorealistic ${character === "femme" ? "female" : "male"} fashion avatar, ${look.view} view, ${look.expression} expression`}
+  />;
+
   const resolveItem = (id: string) => catalogItems?.find((item) => item.id === id) ?? itemFor(id);
   const hair = resolveItem(look.hair);
   const top = resolveItem(look.top);
