@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import Phaser from "phaser";
-import AvatarRenderer from "../avatar/AvatarRenderer";
-import type { Character, Look } from "../avatar/catalog";
+import AvatarRenderer from "../Avatar_/AvatarRenderer";
+import type { Character, Look } from "../Avatar_/catalog";
 
 export type RemoteCityPlayer = {
   publicId: string;

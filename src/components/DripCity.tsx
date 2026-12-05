@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import type { Character, Look } from "../avatar/catalog";
-import { defaultLooks, normalizeLook } from "../avatar/catalog";
-import AvatarRenderer from "../avatar/AvatarRenderer";
+import type { Character, Look } from "../Avatar_/catalog";
+import { defaultLooks, normalizeLook } from "../Avatar_/catalog";
+import AvatarRenderer from "../Avatar_/AvatarRenderer";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "../supabase/client";
 import { dripCityRealtimeTopic, isPermittedRealtimePayload } from "../realtimeSecurity";

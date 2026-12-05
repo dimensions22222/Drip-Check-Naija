@@ -31,6 +31,10 @@ describe("avatar look normalization", () => {
     expect(normalized.view).toBe("back");
   });
 
+  it("accepts the free-orbit view", () => {
+    expect(normalizeLook({ view: "all" }, "masc").view).toBe("all");
+  });
+
   it("maps legacy chain, glasses, and bag accessories", () => {
     const normalized = normalizeLook({
       accessory: "acc-chain",

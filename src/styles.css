@@ -76,6 +76,17 @@
 .mission-card.completed,.mission-card:has(.button){border-color:#72e0c155}
 .mission-heading{display:flex;justify-content:space-between;align-items:center}
 .mission-heading>b{color:var(--mint);font-size:10px}
+
+.avatar-3d{display:block;width:100%;height:100%;min-height:0;color:var(--ink)}
+.avatar-3d canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+.avatar-3d__loading{padding:10px 13px;border:1px solid #ffffff30;border-radius:999px;background:#282333df;color:var(--ink);font-size:9px;font-weight:800;letter-spacing:.12em;white-space:nowrap}
+.avatar-3d__error{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;background:#282333e8}
+.avatar-3d__error>b,.avatar-3d__error>div>b{font:700 14px "Space Grotesk";color:var(--orange)}
+.avatar-3d__error p{max-width:320px;margin:6px 0 0;color:#d2c9dc;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.avatar-3d__fallback{position:relative;width:100%;height:70%;min-height:0;display:grid;place-items:center;overflow:hidden}
+.avatar-3d__fallback>.avatar{height:100%!important;max-height:300px;filter:drop-shadow(0 12px 10px #1a1220a8)}
+.avatar-3d__fallback>small{position:absolute;bottom:2px;color:#c8bed3;font-size:8px;font-weight:800;letter-spacing:.08em}
+@media(max-width:760px){.avatar-3d__error p{font-size:9px}}
 .mission-card h3{font-size:18px;margin:10px 0 5px}
 .mission-card p{min-height:34px;margin:0;color:#c7bed1;font-size:11px;line-height:1.55}
 .mission-card .button{width:100%;margin-top:12px}

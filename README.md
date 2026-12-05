@@ -7,7 +7,7 @@ This is a browser-first React + TypeScript fashion-game foundation. It runs with
 ## What works now
 
 - Mobile-first navigation, dashboard, Studio, Battles, Wardrobe, Profile and Drip City
-- Layered avatar Studio with independent hairstyles, hair colours, expressions, skin tones, tops, bottoms, sneakers, chains, earrings, glasses, watches and bags
+- Studio with v9 rigged male/female GLB avatars, mouse/touch orbit, smooth view tabs, idle animations and material-based skin, hair, top, bottom and shoe colours; full outfit catalog remains available
 - Fashion Mall with Studio-category filters, item search, newest/price sorting, cloud ownership states, and a reversible preview on the current avatar
 - Player Inventory with verified cloud-owned items, category/search filters, equip and unequip actions wired to the persistent local Studio look
 - Separate femme and masc configurations, front/side/back views and four facial expressions
@@ -47,7 +47,7 @@ Purchases are intentionally disabled. This project has no verified server-side p
 
 Apply the ordered migrations, configure Auth, and test the RLS policies before using a connected project. Setup, confirmation redirects, RLS verification and current connectivity status are documented in [docs/SUPABASE_SETUP.md](./docs/SUPABASE_SETUP.md). This repository has not been linked to a Supabase project and no remote migrations have been applied.
 
-The character art is temporary vector artwork, not final production-quality art. The renderer and catalog are ready to receive final transparent SVG/PNG layers; see docs/ASSET_PIPELINE.md.
+The Studio's real 3D characters are exported from `src/avatars/avatars_upgrade_v9.blend` to `public/assets/avatars/male.glb` and `public/assets/avatars/female.glb`. Replace those exports to update the game; preserve or update the documented material and expression-mesh names. Other screens retain the existing vector previews, and a labelled vector fallback appears if a GLB cannot load. See docs/ASSET_PIPELINE.md.
 
 ## Deployment
 

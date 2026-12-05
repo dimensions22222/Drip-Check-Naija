@@ -1,4 +1,4 @@
-import type { Character, Expression, Look, View } from "../avatar/catalog";
+import type { Character, Expression, Look, View } from "../Avatar_/catalog";
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 

@@ -1,4 +1,4 @@
-import { normalizeLook, type Character, type Expression, type Item, type ItemSlot, type Look, type View } from "../avatar/catalog";
+import { normalizeLook, type Character, type Expression, type Item, type ItemSlot, type Look, type View } from "../Avatar_/catalog";
 import { supabase } from "./client";
 import type { CloudOutfit, Database, Json } from "./database.types";
 

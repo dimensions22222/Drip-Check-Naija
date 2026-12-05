@@ -1,87 +1,214 @@
-import { Component, Suspense, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
-import { Canvas } from "@react-three/fiber";
-import { OrbitControls, useAnimations, useGLTF } from "@react-three/drei";
-import type { Group } from "three";
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ComponentRef, type ReactNode } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { ContactShadows, Html, OrbitControls, useAnimations, useGLTF } from "@react-three/drei";
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { ACESFilmicToneMapping, Box3, Color, Vector3, type Material, type Mesh, type Object3D } from "three";
+import { itemFor, type Character, type Look } from "./src/Avatar_/catalog";
 
-const MOODS = ["normal", "happy", "serious", "surprised"] as const;
-const MOVES = ["Idle", "Wave", "Pose"] as const;
-const VIEWS = { Front: 0, Side: Math.PI / 2, Back: Math.PI };
+type Avatar3DProps = {
+  character: Character;
+  look: Look;
+  className?: string;
+  fallback?: ReactNode;
+};
 
-type Mood = (typeof MOODS)[number];
-type Move = (typeof MOVES)[number];
-type Avatar3DProps = { url?: string; className?: string; fallback?: ReactNode };
+const MODEL_URLS: Record<Character, string> = {
+  masc: "/assets/avatars/male.glb",
+  femme: "/assets/avatars/female.glb",
+};
 
-class LoadBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
+const VIEW_ANGLES: Record<Look["view"], number> = {
+  all: 0,
+  front: 0,
+  side: Math.PI / 2,
+  back: Math.PI,
+};
 
-  static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // A missing or invalid GLB should leave the studio usable.
+type BoundaryProps = { children: ReactNode; fallback: (message: string) => ReactNode };
+type BoundaryState = { message: string | null };
+
+class LoadBoundary extends Component<BoundaryProps, BoundaryState> {
+  state: BoundaryState = { message: null };
+
+  static getDerivedStateFromError(error: Error): BoundaryState {
+    return { message: error.message };
   }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+
+  render() {
+    return this.state.message ? this.props.fallback(this.state.message) : this.props.children;
+  }
 }
 
-function Model({ url, mood, move, angle }: { url: string; mood: Mood; move: Move; angle: number }) {
-  const group = useRef<Group>(null);
-  const { scene, animations } = useGLTF(url);
-  const { actions } = useAnimations(animations, group);
+type ColorSlot = "skin" | "hair" | "top" | "bottom" | "shoes";
 
-  useEffect(() => {
-    scene.traverse((o) => {
-      const match = o.name.match(/_(?:mouth|brows)_(normal|happy|serious|surprised)_/);
-      if (match) o.visible = match[1] === mood;
-      // Skinned parts can be wrongly culled while animating
-      o.frustumCulled = false;
+function colorSlotFor(meshName: string, materialName: string): ColorSlot | undefined {
+  const mesh = meshName.toLowerCase();
+  const material = materialName.toLowerCase();
+
+  if (material.includes("skin")) return "skin";
+  if (material.includes("hair")) return "hair";
+  if (material.includes("pant")) return "bottom";
+  if (/(sole|lace|toecap|upper|under)/.test(mesh) && /(white|red)/.test(material)) return "shoes";
+  if (/(shirt|sleeve|collar|cuff)/.test(mesh) && material.includes("red")) return "top";
+  return undefined;
+}
+
+function hasColor(material: Material): material is Material & { color: Color } {
+  return "color" in material;
+}
+
+function Model({ character, look }: { character: Character; look: Look }) {
+  const root = useRef<Object3D>(null);
+  const { scene, animations } = useGLTF(MODEL_URLS[character]);
+  const model = useMemo(() => clone(scene), [scene]);
+  const { actions } = useAnimations(animations, root);
+  const colors = useMemo<Record<ColorSlot, string>>(() => ({
+    skin: look.skin,
+    hair: look.hairColor,
+    top: itemFor(look.top)?.color ?? "#A78BFA",
+    bottom: itemFor(look.bottom)?.color ?? "#4B4966",
+    shoes: itemFor(look.shoes)?.color ?? "#FFF4E6",
+  }), [character, look.skin, look.hairColor, look.top, look.bottom, look.shoes]);
+
+  useLayoutEffect(() => {
+    const ownedMaterials: Material[] = [];
+    model.traverse((object) => {
+      if (!(object as Mesh).isMesh) return;
+      const mesh = object as Mesh;
+      mesh.frustumCulled = false;
+      const cloneMaterial = (material: Material) => {
+        const copy = material.clone();
+        copy.userData.colorSlot = colorSlotFor(mesh.name, material.name);
+        ownedMaterials.push(copy);
+        return copy;
+      };
+      mesh.material = Array.isArray(mesh.material)
+        ? mesh.material.map(cloneMaterial)
+        : cloneMaterial(mesh.material);
     });
-  }, [scene, mood]);
+
+    const bounds = new Box3().setFromObject(model);
+    const size = bounds.getSize(new Vector3());
+    const center = bounds.getCenter(new Vector3());
+    if (size.y > 0) {
+      model.position.set(-center.x, -center.y, -center.z);
+      root.current?.scale.setScalar(2.8 / size.y);
+    }
+
+    return () => ownedMaterials.forEach((material) => material.dispose());
+  }, [model]);
+
+  useLayoutEffect(() => {
+    model.traverse((object) => {
+      const expression = object.name.match(/face_(normal|happy|serious|surprised)/i)?.[1]?.toLowerCase();
+      if (expression) object.visible = expression === look.expression;
+    });
+  }, [look.expression, model]);
 
   useEffect(() => {
-    const action = actions[move];
-    action?.reset().fadeIn(0.25).play();
-    return () => {
-      action?.fadeOut(0.25);
-    };
-  }, [actions, move]);
+    model.traverse((object) => {
+      if (!(object as Mesh).isMesh) return;
+      const mesh = object as Mesh;
+      for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+        const slot = material.userData.colorSlot as ColorSlot | undefined;
+        if (slot && hasColor(material)) {
+          material.color.set(colors[slot]);
+        }
+      }
+    });
+  }, [colors, model]);
 
-  return (
-    <group ref={group} rotation-y={angle} position={[0, -2.6, 0]}>
-      <primitive object={scene} />
-    </group>
-  );
+  useEffect(() => {
+    const characterPrefix = character === "masc" ? "Boy" : "Girl";
+    const idle = Object.entries(actions).find(([name]) => new RegExp(`^${characterPrefix}_idle[_\\s-]*breathe`, "i").test(name))?.[1];
+    idle?.reset().fadeIn(0.35).play();
+    return () => {
+      idle?.fadeOut(0.25);
+    };
+  }, [actions, character]);
+
+  return <group ref={root} dispose={null}><primitive object={model} /></group>;
 }
 
-export default function Avatar3D({ url = "/girl_rigged.glb", className = "", fallback = null }: Avatar3DProps) {
-  const [mood, setMood] = useState<Mood>("normal");
-  const [move, setMove] = useState<Move>("Idle");
-  const [view, setView] = useState<keyof typeof VIEWS>("Front");
+type ControlsRef = ComponentRef<typeof OrbitControls>;
 
-  const row = <T extends string>(items: readonly T[], current: T, pick: (v: T) => void) => (
-    <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginTop: 8 }}>
-      {items.map((item) => (
-        <button key={item} onClick={() => pick(item)} aria-pressed={item === current}
-          style={{ fontWeight: item === current ? 700 : 400, textTransform: "capitalize" }}>
-          {item}
-        </button>
-      ))}
-    </div>
-  );
+function CameraView({ view, controls }: { view: Look["view"]; controls: React.RefObject<ControlsRef | null> }) {
+  const target = VIEW_ANGLES[view];
+  const transitioning = useRef(true);
+
+  useEffect(() => {
+    transitioning.current = true;
+  }, [view]);
+
+  useFrame((_, delta) => {
+    if (!transitioning.current) return;
+    const orbit = controls.current;
+    if (!orbit) return;
+    const current = orbit.getAzimuthalAngle();
+    const difference = Math.atan2(Math.sin(target - current), Math.cos(target - current));
+    if (Math.abs(difference) < 0.002) {
+      transitioning.current = false;
+      return;
+    }
+    orbit.setAzimuthalAngle(current + difference * Math.min(1, delta * 5));
+    orbit.update();
+  });
+
+  return null;
+}
+
+function LoadingState() {
+  return <Html center><div className="avatar-3d__loading" role="status">LOADING V9 AVATAR…</div></Html>;
+}
+
+export default function Avatar3D({ character, look, className = "", fallback = null }: Avatar3DProps) {
+  const controls = useRef<ControlsRef>(null);
+  const url = MODEL_URLS[character];
 
   return (
-    <LoadBoundary fallback={fallback}>
+    <LoadBoundary key={character} fallback={(message) => (
+      <div className={`avatar-3d__error ${className}`} role="alert">
+        <div>
+          <b>3D preview unavailable</b>
+          <p>Could not load {url}: {message}</p>
+        </div>
+        {fallback && <div className="avatar-3d__fallback">{fallback}<small>2D preview only · v9 3D model not loaded</small></div>}
+      </div>
+    )}>
       <div className={`avatar-3d ${className}`}>
-      <div className="avatar-3d__canvas">
-        <Canvas flat camera={{ position: [0, 0, 10], fov: 35 }}>
-          <Suspense fallback={null}>
-            <Model url={url} mood={mood} move={move} angle={VIEWS[view]} />
+        <Canvas
+          shadows
+          dpr={[1, 1.5]}
+          camera={{ position: [0, 0.15, 5], fov: 34, near: 0.1, far: 40 }}
+          gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+          onCreated={({ gl }) => {
+            gl.toneMapping = ACESFilmicToneMapping;
+            gl.toneMappingExposure = 1.05;
+          }}
+          fallback={<div className="avatar-3d__error" role="alert">This browser does not support WebGL. The 3D avatar cannot be displayed.</div>}
+        >
+          <color attach="background" args={["#332d40"]} />
+          <ambientLight intensity={1.35} />
+          <directionalLight position={[4, 6, 5]} intensity={3.2} castShadow shadow-mapSize={[1024, 1024]} />
+          <directionalLight position={[-4, 3, -4]} intensity={2.2} color="#c6a9ff" />
+          <Suspense fallback={<LoadingState />}>
+            <Model character={character} look={look} />
+            <ContactShadows position={[0, -1.42, 0]} opacity={0.42} scale={4.5} blur={2.4} far={3} />
           </Suspense>
-          <OrbitControls enablePan={false} />
+          <OrbitControls
+            ref={controls}
+            target={[0, 0, 0]}
+            enablePan={false}
+            enableDamping
+            dampingFactor={0.08}
+            minDistance={3.2}
+            maxDistance={7.5}
+            minPolarAngle={0.7}
+            maxPolarAngle={2.35}
+            rotateSpeed={0.75}
+          />
+          <CameraView view={look.view} controls={controls} />
         </Canvas>
-      </div>
-      <div className="avatar-3d__options" aria-label="3D avatar controls">
-        {row(Object.keys(VIEWS) as (keyof typeof VIEWS)[], view, setView)}
-        {row(MOODS, mood, setMood)}
-        {row(MOVES, move, setMove)}
-      </div>
       </div>
     </LoadBoundary>
   );

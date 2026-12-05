@@ -1,5 +1,5 @@
 export type Character = "femme" | "masc";
-export type View = "front" | "side" | "back";
+export type View = "all" | "front" | "side" | "back";
 export type Expression = "normal" | "happy" | "serious" | "surprised";
 export type Slot = "skin" | "hair" | "hairColor" | "expression" | "top" | "bottom" | "shoes" | "chain" | "earrings" | "glasses" | "watch" | "bag";
 export type ItemSlot = Exclude<Slot, "skin" | "hairColor" | "expression">;
@@ -106,6 +106,6 @@ export function normalizeLook(value: Partial<Look> & { accessory?: string } | un
     watch: supported("watch", value?.watch, defaults.watch),
     bag: supported("bag", value?.bag ?? (accessory === "acc-bag" ? "bag-crossbody" : undefined), defaults.bag),
     expression: ["normal", "happy", "serious", "surprised"].includes(value?.expression ?? "") ? value!.expression! : defaults.expression,
-    view: ["front", "side", "back"].includes(value?.view ?? "") ? value!.view! : defaults.view,
+    view: ["all", "front", "side", "back"].includes(value?.view ?? "") ? value!.view! : defaults.view,
   };
 }

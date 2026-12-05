@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import AvatarRenderer from "../avatar/AvatarRenderer";
-import { defaultLooks, items as studioItems, type Character, type ItemSlot, type Look, type Slot } from "../avatar/catalog";
+import AvatarRenderer from "../Avatar_/AvatarRenderer";
+import { defaultLooks, items as studioItems, type Character, type ItemSlot, type Look, type Slot } from "../Avatar_/catalog";
 import type { OwnedFashionItem } from "../supabase/repository";
 
 type State = "idle" | "loading" | "ready" | "error";

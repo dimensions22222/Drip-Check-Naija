@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
-import type { Character, Look } from "../avatar/catalog";
+import type { Character, Look } from "../Avatar_/catalog";
 import type { ActiveFashionItem, OwnedFashionItem } from "../supabase/repository";
 import type { Database } from "../supabase/database.types";
 
